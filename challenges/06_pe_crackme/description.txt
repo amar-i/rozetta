@@ -1,0 +1,1 @@
+Windows PE crackme. Find the serial key to get the flag. (Compile with mingw for actual PE binary.)

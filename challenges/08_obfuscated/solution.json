@@ -1,0 +1,1 @@
+{"flag": "FLAG{0bfusc4t10n_d3f34t3d}", "method": "Binary uses opaque predicates (always_true/always_false) and indirect function pointers. The flag string appears in real_check() which is reachable via function pointer. Disassemble real_check, identify the opaque predicates, find the strcmp comparison - the hardcoded string is the flag."}

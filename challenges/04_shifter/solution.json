@@ -1,0 +1,1 @@
+{"flag": "FLAG{sh1ft3d_and_enc0d3d}", "method": "Encoded string is base64-decoded then ROT13-decoded. Decode base64 'U1lOVHtmdTFzZzNxX25hcV9yYXAwcTNxfQ==' then apply ROT13 to get the flag."}

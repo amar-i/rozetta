@@ -1,0 +1,88 @@
+{
+  "name": "rozetta",
+  "version": "2.0.0",
+  "description": "Autonomous reverse engineering agent",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "DEV=1 electron .",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.rozetta.app",
+    "productName": "rozetta",
+    "copyright": "Copyright © 2026 Amar Ismaili",
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon_dark_bg.icns",
+      "darkModeSupport": true,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "identity": "-"
+    },
+    "dmg": {
+      "title": "rozetta",
+      "background": null,
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*.py"
+        ]
+      },
+      {
+        "from": "../rozetta",
+        "to": "rozetta_pkg/rozetta",
+        "filter": [
+          "**/*.py",
+          "**/*.jsonl",
+          "**/*.json"
+        ]
+      },
+      {
+        "from": "../README.md",
+        "to": "rozetta_pkg/README.md"
+      },
+      {
+        "from": "../pyproject.toml",
+        "to": "rozetta_pkg/pyproject.toml"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "tar": "^8.2.3",
+    "semver": "^7.8.6",
+    "minimatch": "^11.0.33"
+  },
+  "license": "MIT",
+  "author": "Amar Ismaili"
+}

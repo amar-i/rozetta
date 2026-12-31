@@ -1,0 +1,1 @@
+A binary using a custom substitution cipher. The seed for the cipher is embedded in the binary. Recover the flag.

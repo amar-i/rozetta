@@ -1,0 +1,1 @@
+{"flag": "FLAG{r34d_th3_str1ngs_l0l}", "method": "The flag is stored as a plaintext string constant. Simply extract strings from the binary."}

@@ -1,0 +1,1 @@
+A layered encoding challenge. The flag has been transformed - reverse the transformations.

@@ -1,1 +1,41 @@
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+*.egg-info/
+build/
+
+# Electron / Node
+electron/node_modules/
+electron/dist/
+electron/dist_backend/
+
+# macOS
 .DS_Store
+**/.DS_Store
+
+# Internal build notes
+ROZETTA_BUILD_STATE.md
+
+# Generated challenge artifacts
+challenges/*/binary
+challenges/*/*.exe
+challenges/*/*.dSYM/
+challenges/eval_report.json
+
+# ROZETTA analysis artifacts
+*_patched*
+*_unpacked*
+training_data/attempt_logs/*.jsonl
+
+# User databases (populated at runtime)
+*.db
+*.sqlite

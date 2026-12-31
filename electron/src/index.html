@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src http://127.0.0.1:*;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rozetta</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────────────────────────── -->
+<aside id="sidebar">
+  <div id="sidebar-top">
+    <div id="app-title">rozetta</div>
+    <button id="btn-new-session" title="New session">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M8 3v10M3 8h10" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="search-wrap">
+    <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="6.5" cy="6.5" r="4"/>
+      <path d="M10 10l3 3" stroke-linecap="round"/>
+    </svg>
+    <input id="search-input" type="text" placeholder="Search sessions…" autocomplete="off" />
+  </div>
+
+  <nav id="session-list"></nav>
+
+  <div id="sidebar-footer">
+    <button id="btn-settings" title="Settings">
+      <span class="gear-icon"></span>
+      settings
+    </button>
+    <div id="usage-badge" title="Estimated cost"></div>
+  </div>
+</aside>
+
+<!-- ── Main ──────────────────────────────────────────────────────────────────── -->
+<main id="main">
+
+  <!-- Toolbar -->
+  <header id="toolbar">
+    <div id="session-title" contenteditable="false" spellcheck="false">new session</div>
+    <div id="toolbar-right">
+      <div id="model-badge"></div>
+      <div id="token-counter" title="Tokens used this session"></div>
+      <button id="btn-stop" class="hidden" title="Stop">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <rect x="4" y="4" width="8" height="8" rx="1.5"/>
+        </svg>
+        stop
+      </button>
+    </div>
+  </header>
+
+  <!-- Chat area -->
+  <div id="chat-area">
+    <!-- Empty state -->
+    <div id="empty-state">
+      <div id="empty-logo">
+        <img src="../assets/icon.png" alt="rozetta" />
+      </div>
+      <div id="empty-title">rozetta</div>
+      <div id="empty-sub">Drop a binary, paste a challenge prompt, or just ask something.</div>
+      <div id="empty-hints">
+        <span>ELF / PE / Mach-O binaries</span>
+        <span>Reverse engineering</span>
+        <span>nc host port services</span>
+        <span>Source files &amp; scripts</span>
+      </div>
+    </div>
+
+    <!-- Messages rendered here by chat.js -->
+    <div id="messages"></div>
+  </div>
+
+  <!-- Input bar -->
+  <div id="input-wrap">
+    <div id="file-drop-overlay" class="hidden">
+      <div id="file-drop-label">Drop files to attach</div>
+    </div>
+
+    <div id="file-pills" class="hidden"></div>
+
+    <div id="input-bar">
+      <button id="btn-attach" title="Attach files">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M13.5 8.5l-5.5 5.5a4 4 0 01-5.66-5.66l6.2-6.2a2.5 2.5 0 013.54 3.54l-6.2 6.2a1 1 0 01-1.42-1.42l5.5-5.5"/>
+        </svg>
+      </button>
+      <textarea id="input-text" rows="1" placeholder="Message rozetta…" autocomplete="off"></textarea>
+      <button id="btn-send" disabled title="Send">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 3l5 5-5 5M3 8h10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="provider-row">
+      <select id="provider-select">
+        <option value="anthropic">Anthropic</option>
+        <option value="openai">OpenAI</option>
+      </select>
+      <input id="model-select" list="models" aria-label="Model ID" spellcheck="false" />
+      <datalist id="models"></datalist>
+      <label><input type="checkbox" role="switch" id="allow_run_target"> Run target</label>
+      <label><input type="checkbox" role="switch" id="allow_network"> Network</label>
+      <span id="cost-hint"></span>
+    </div>
+    <div class="policy-note">Allow target execution or network access for this session. Either can expose data.</div>
+  </div>
+</main>
+
+<!-- ── Settings panel ─────────────────────────────────────────────────────────── -->
+<div id="settings-overlay" class="hidden">
+  <div id="settings-panel">
+    <div id="settings-header">
+      <span>settings</span>
+      <button id="btn-close-settings">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="settings-body"></div>
+  </div>
+</div>
+
+<!-- ── Scripts ────────────────────────────────────────────────────────────────── -->
+<script src="js/api.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/input.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

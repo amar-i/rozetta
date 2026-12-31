@@ -1,0 +1,27 @@
+services:
+  rozetta:
+    build: .
+    image: rozetta:latest
+    volumes:
+      - ./challenges:/app/challenges
+      - ./training_data:/app/training_data
+      - rozetta-data:/home/rozetta/.rozetta
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    stdin_open: true
+    tty: true
+
+  rozetta-eval:
+    build: .
+    image: rozetta:latest
+    volumes:
+      - ./challenges:/app/challenges
+      - rozetta-data:/home/rozetta/.rozetta
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    command: eval run --challenges-dir /app/challenges
+
+volumes:
+  rozetta-data:

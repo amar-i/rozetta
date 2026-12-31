@@ -1,0 +1,1 @@
+{"flag": "FLAG{byt3s_h1d3_1n_pl41n_s1ght}", "method": "Binary uses ptrace-based anti-debug check. Flag is constructed character-by-character from a byte array in build_flag(). Bypass: analyze the build_flag() function and extract the byte array, or patch the ptrace check."}

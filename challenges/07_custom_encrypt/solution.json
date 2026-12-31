@@ -1,0 +1,1 @@
+{"flag": "FLAG{cust0m_c1ph3r_br0k3n}", "method": "Binary uses a substitution cipher (S-box shuffled with LCG using seed 0x41424344='ABCD'). Find the seed in disassembly, reconstruct the S-box with the same LCG, build the inverse S-box, and decrypt the embedded encrypted flag bytes."}

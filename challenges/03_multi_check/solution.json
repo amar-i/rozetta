@@ -1,0 +1,1 @@
+{"flag": "FLAG{GATEk33p3r_th3_g4t3}", "method": "Three separate check functions each validate a segment of the input. Analyze each check function: check_part1 requires 'GATE', check_part2 requires 'k33p', check_part3 requires '3r_th3_g4t3'. Input: GATEk33p3r_th3_g4t3"}

@@ -1,0 +1,1 @@
+This binary has anti-debugging protection and constructs the flag at runtime. Find the flag.

@@ -1,0 +1,1 @@
+{"flag": "FLAG{xor_1s_n0t_s3cur3}", "method": "Flag is XOR-encoded with key 0x37. Visible as a byte array in the binary. XOR each byte with 0x37 to recover the flag."}

@@ -1,0 +1,24 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the app from this source
+        run: npm ci && npx electron-builder --mac --arm64 --publish never
+        working-directory: electron
+      - name: Publish with a checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd electron/dist
+          shasum -a 256 *.dmg > CHECKSUMS.txt
+          gh release create "$GITHUB_REF_NAME" *.dmg CHECKSUMS.txt --title "Rozetta $GITHUB_REF_NAME" --notes-file ../../CHANGELOG.md
