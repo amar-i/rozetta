@@ -40,22 +40,6 @@ def run(binary_path: str, min_length: int = 6, encoding: str = "both", section: 
                 results.append(f"... [{len(filtered) - 300} more strings omitted]")
             return "\n".join(results)
 
-    # Fall back to system `strings` command
-    if shutil.which("strings"):
-        from rozetta.tools.executor import run_command_safe
-        cmd = ["strings", f"-n{min_length}"]
-        if encoding in ("unicode", "both"):
-            cmd.append("-el")  # little-endian unicode
-        cmd.append(binary_path)
-        out = run_command_safe(cmd, timeout=20)
-        if out and "[ERROR]" not in out:
-            lines = [line for line in out.splitlines() if line.strip()]
-            results.append(f"[strings] Found {len(lines)} strings (min_length={min_length}):")
-            results.extend(lines[:300])
-            if len(lines) > 300:
-                results.append(f"... [{len(lines) - 300} more omitted]")
-            return "\n".join(results)
-
     # Pure Python fallback
     return _python_strings(path, min_length, encoding)
 

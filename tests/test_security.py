@@ -186,7 +186,7 @@ def test_missing_sandbox(monkeypatch):
     from rozetta.utils.sandbox import confined
 
     with pytest.raises(OSError, match="Sandbox unavailable"):
-        confined(["true"], "/work", False)
+        confined(["true"], "/work", False, False)
 
 
 def test_mac_profile_parameters(monkeypatch):
@@ -195,7 +195,7 @@ def test_mac_profile_parameters(monkeypatch):
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(Path, "is_file", lambda self: True)
     path = '/tmp/a"b'
-    args = confined(["true"], path, False)
+    args = confined(["true"], path, False, False)
     assert "WORK=" + path in args
     profile = args[args.index("-p") + 1]
     assert path not in profile and "network-outbound" not in profile

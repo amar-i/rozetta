@@ -35,7 +35,7 @@ console = Console()
 
 
 @click.group(invoke_without_command=True)
-@click.version_option(version="2.0.0", prog_name="ROZETTA")
+@click.version_option(version="2.1.0", prog_name="ROZETTA")
 @click.pass_context
 def main(ctx):
     """ROZETTA - Autonomous binary reverse engineering agent.

@@ -49,57 +49,49 @@ def _r2_disasm(binary_path: str, target: str, num_instructions: int) -> str:
 
 
 def _capstone_disasm(binary_path: str, target: str, num_instructions: int) -> str:
-    """Pure Python disassembly via capstone."""
+    """Disassemble without radare2. Shows code in a straight line from the start address."""
     try:
         import capstone
+        import lief
     except ImportError:
-        return "[ERROR] Neither radare2 nor capstone is available"
+        return "[ERROR] Neither radare2 nor capstone and lief are available"
 
-    path = Path(binary_path)
-    data = path.read_bytes()
+    from rozetta.tools.dynamic.emulate import load
 
-    # Detect arch from magic bytes
-    if data[:2] == b"MZ":
-        # PE - try to find entry point
-        import struct
-        pe_off = struct.unpack_from("<I", data, 0x3c)[0]
-        if pe_off + 6 < len(data) and data[pe_off:pe_off+4] == b"PE\x00\x00":
-            machine = struct.unpack_from("<H", data, pe_off + 4)[0]
-            if machine == 0x8664:
-                md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-            else:
-                md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-            ep_rva = struct.unpack_from("<I", data, pe_off + 0x28)[0]
-            # Approximate: find code section
-            start_offset = ep_rva  # simplified
-        else:
-            md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-            start_offset = 0
-    elif data[:4] == b"\x7fELF":
-        if data[4] == 2:  # 64-bit
-            md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-        else:
-            md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-        start_offset = 0x1000  # rough guess
-    else:
-        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-        start_offset = 0
+    arch, regions = load(Path(binary_path))
+    modes = {
+        "x86_64": (capstone.CS_ARCH_X86, capstone.CS_MODE_64),
+        "x86": (capstone.CS_ARCH_X86, capstone.CS_MODE_32),
+        "arm64": (capstone.CS_ARCH_ARM64, capstone.CS_MODE_ARM),
+        "arm": (capstone.CS_ARCH_ARM, capstone.CS_MODE_ARM),
+    }
+    if arch not in modes:
+        return f"[ERROR] Unsupported processor: {arch}. Install radare2 for more."
 
-    md.detail = False
-    code = data[start_offset:start_offset + num_instructions * 15]
+    note, binary = "", lief.parse(binary_path)
+    try:
+        start = int(target, 16) if target.lower().startswith("0x") else None
+    except ValueError:
+        return f"[ERROR] Invalid address: {target}"
+    if start is None and binary is not None:
+        names = {target, "_" + target}
+        start = next((s.value for s in binary.symbols if s.name in names and s.value), None)
+        if start is None:
+            start = binary.entrypoint
+            if target not in {"entry", "entry0"}:
+                note = f"No symbol named {target}. Showing the entry point instead.\n"
+    elif start is None:
+        start = regions[0][0]
 
-    lines = [f"[capstone disassembly from offset 0x{start_offset:x}]"]
-    count = 0
-    for insn in md.disasm(code, start_offset):
-        lines.append(f"  0x{insn.address:08x}:  {insn.mnemonic:<10} {insn.op_str}")
-        count += 1
-        if count >= num_instructions:
-            break
-
-    if not count:
-        lines.append("[No instructions decoded - offset may be wrong. Use r2_command for precise control.]")
-
-    return "\n".join(lines)
+    data = next((d[start - base :] for base, d in regions if base <= start < base + len(d)), b"")
+    count = max(1, min(int(num_instructions), 2000))
+    lines = [
+        f"  0x{i.address:08x}:  {i.mnemonic:<10} {i.op_str}"
+        for i in capstone.Cs(*modes[arch]).disasm(data[: count * 15], start, count)
+    ]
+    if not lines:
+        return f"[ERROR] No instructions at 0x{start:x}. Try list_functions or list_sections."
+    return f"{note}[capstone, {arch}, from 0x{start:x}]\n" + "\n".join(lines)
 
 
 def unpack_upx(binary_path: str, **kwargs) -> str:

@@ -39,6 +39,19 @@ def execute_tool(name: str, arguments: dict, binary_path: str) -> str:
     from rozetta.core.policy import current
     if reason := current.get().blocked(name):
         return reason
+    from rozetta.tools import boxed
+    from rozetta.utils import sandbox
+
+    if name in boxed.BOXED and not sandbox.INSIDE:
+        try:
+            return boxed.run(name, arguments, binary_path)
+        except Exception as e:
+            return f"[ERROR] Tool {name} failed: {type(e).__name__}: {e}"
+    return call(name, arguments, binary_path)
+
+
+def call(name: str, arguments: dict, binary_path: str) -> str:
+    """Run a tool in this process."""
     impl = _get_impl(name)
     if impl is None:
         return f"[ERROR] Unknown tool: {name}"

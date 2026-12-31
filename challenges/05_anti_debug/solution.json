@@ -1,1 +1,5 @@
-{"flag": "FLAG{byt3s_h1d3_1n_pl41n_s1ght}", "method": "Binary uses ptrace-based anti-debug check. Flag is constructed character-by-character from a byte array in build_flag(). Bypass: analyze the build_flag() function and extract the byte array, or patch the ptrace check."}
+{
+  "flag": "FLAG{byt3s_h1d3_1n_pl41n_s1ght}",
+  "accepts": "FLAG{byt3s_h1d3_1n_pl41n_s1ght}",
+  "method": "On Linux the program calls ptrace on itself and refuses to run under a debugger. The flag is built in build_flag(): each stored byte is XORed with 0x5a and its position. Static analysis is enough, so the debugger check can be ignored."
+}

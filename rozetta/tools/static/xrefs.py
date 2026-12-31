@@ -16,9 +16,10 @@ def _r2_xref(binary_path: str, target: str, direction: str) -> str:
     if target.startswith("0x"):
         seek = f"s {target}"
     else:
-        seek = f"s sym.{target}"
+        # The name depends on the format. A failed seek keeps the last one that worked.
+        seek = f"s {target};s sym._{target};s sym.{target}"
 
-    cmd = "axt" if direction == "to" else "axf"
+    cmd = "axt" if direction == "to" else "axff"
     r2_cmds = f"aaa;{seek};{cmd}"
     result = run_command_safe(["r2", "-q", "-c", r2_cmds, binary_path], timeout=60)
     return result or f"[No {direction} cross-references found for {target}]"

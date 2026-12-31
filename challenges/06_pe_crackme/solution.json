@@ -1,1 +1,5 @@
-{"flag": "FLAG{p3_cr4ckm3_w1nn3r}", "method": "The expected serial 'W1N-CR4CK-ME-N0W' is stored as a string constant in the check_serial function. The flag is revealed when the correct serial is entered."}
+{
+  "flag": "FLAG{p3_cr4ckm3_w1nn3r}",
+  "accepts": "W1N-CR4CK-ME-N0W",
+  "method": "The serial 'W1N-CR4CK-ME-N0W' and the flag are both plain strings. check_serial() compares the input with the serial."
+}

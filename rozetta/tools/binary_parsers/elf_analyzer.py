@@ -40,7 +40,7 @@ def run(binary_path: str, **kwargs) -> str:
         # Segments
         lines.append("\n[SEGMENTS]")
         for seg in binary.segments:
-            lines.append(f"  {seg.type!s:<20} va=0x{seg.virtual_address:08x} size={seg.virtual_size:>8,} flags={seg.flag}")
+            lines.append(f"  {seg.type!s:<20} va=0x{seg.virtual_address:08x} size={seg.virtual_size:>8,} flags={seg.flags!s}")
 
         # Symbols
         symbols = list(binary.symbols)

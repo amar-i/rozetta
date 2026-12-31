@@ -3,8 +3,7 @@
 #include <windows.h>
 
 // Windows PE crackme
-// Password derived from ComputerName XOR'd with a constant
-// For CTF purposes, we hardcode the check
+// An easy first look at a Windows program.
 
 static int check_serial(const char *serial) {
     // Serial: W1N-CR4CK-ME-N0W

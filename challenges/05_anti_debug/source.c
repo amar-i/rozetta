@@ -4,18 +4,17 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-// Flag built at runtime to avoid string in binary
+// Each byte is stored with its position and 0x5a mixed in, so it is not a readable string.
+static const unsigned char parts[] = {
+    0x1c, 0x17, 0x19, 0x1e, 0x25, 0x3d, 0x25, 0x29, 0x61, 0x20, 0x0f, 0x39,
+    0x67, 0x33, 0x67, 0x0a, 0x7b, 0x25, 0x17, 0x39, 0x22, 0x7b, 0x7d, 0x23,
+    0x1d, 0x30, 0x71, 0x26, 0x2e, 0x33, 0x39
+};
+
 static void build_flag(char *out) {
-    // FLAG{byt3s_h1d3_1n_pl41n_s1ght}
-    const unsigned char parts[] = {
-        'F','L','A','G','{',
-        'b','y','t','3','s','_',
-        'h','1','d','3','_',
-        '1','n','_','p','l','4','1','n','_',
-        's','1','g','h','t','}',
-        0
-    };
-    memcpy(out, parts, sizeof(parts));
+    size_t i;
+    for (i = 0; i < sizeof(parts); i++) out[i] = parts[i] ^ 0x5a ^ i;
+    out[i] = 0;
 }
 
 static int is_debugged(void) {

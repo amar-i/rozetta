@@ -34,7 +34,7 @@ def run(
         return f"[ERROR] Invalid address: {address}"
     limit = max(1, min(int(max_instructions), 100_000))
 
-    detected, regions = _load(path)
+    detected, regions = load(path)
     name = arch or detected
     if name not in _machines():
         return f"[ERROR] Unsupported architecture: {name}. Use x86, x86_64, arm or arm64."
@@ -101,7 +101,7 @@ def run(
     return "\n".join(lines)
 
 
-def _load(path):
+def load(path):
     """Return the architecture and the file's memory layout as (address, bytes) pairs."""
     import lief
 

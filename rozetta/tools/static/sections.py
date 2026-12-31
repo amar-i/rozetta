@@ -77,7 +77,7 @@ def _lief_sections(binary_path: str) -> str:
         for s in binary.sections:
             content = bytes(s.content) if s.content is not None else b""
             ent = _entropy(content)
-            lines.append(f"{s.name:<20} {s.virtual_address:>#12x} {s.virtual_size:>10} {s.size:>10} {ent:>8.3f}")
+            lines.append(f"{s.name:<20} {s.virtual_address:>#12x} {getattr(s, 'virtual_size', s.size):>10} {s.size:>10} {ent:>8.3f}")
     except ImportError:
         lines.append("[lief not available]")
     except Exception as e:

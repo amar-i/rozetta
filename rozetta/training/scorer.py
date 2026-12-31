@@ -23,11 +23,11 @@ def score_submission(submitted: str | None, expected: str | None) -> Score:
         return Score(False, False, 0.0, "No solution submitted")
     if submitted_norm == expected_norm:
         return Score(True, False, 1.0, "Exact match")
+    # One flag inside a sentence is an answer. Several flags are a guess.
+    submitted_flags = set(re.findall(r"[A-Za-z0-9_]+\{[^}\n]+\}", submitted_norm))
+    if submitted_flags == {expected_norm}:
+        return Score(True, False, 1.0, "Exact flag found in submission")
     if expected_norm.lower() in submitted_norm.lower():
         return Score(False, True, 0.75, "Expected answer appears in submission")
-
-    submitted_flags = set(re.findall(r"[A-Za-z0-9_]+\\{[^}\\n]+\\}", submitted_norm))
-    if expected_norm in submitted_flags:
-        return Score(True, False, 1.0, "Exact flag found in submission")
 
     return Score(False, False, 0.0, "Submitted answer did not match expected answer")

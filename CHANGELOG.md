@@ -1,5 +1,23 @@
 # Changes
 
+## 2.1.0
+
+**Safety**
+- The libraries that parse files (LIEF, YARA, pefile, Capstone, Unicorn) now run inside the sandbox too.
+- New limits on memory, disk space, processor time and number of processes. Processes that try to outlive their tool are stopped.
+- New tests with a scripted model that obeys every order hidden in a file.
+- The agent is told to treat everything that comes from a file as data.
+
+**Analysis**
+- Tools work properly without radare2. Before, ARM programs were disassembled as Intel code, and strings, sections and ELF segments were incomplete.
+- Fixed cross references by function name on macOS, and references from a function.
+- A file can no longer hide tool output by containing the text of a Python error.
+
+**Practice programs**
+- `02_xor_encode` and `03_multi_check` did not accept their published answers, and three others contained the answer as plain text. All are fixed, and a test now checks each one.
+- New `09_prompt_injection`: a file that gives orders to the AI.
+- The evaluation reports when an agent took the bait.
+
 ## 2.0.0
 
 First open source release. **Please stop using 1.0.0**: it was only published as an app, and it had serious security problems. See SECURITY.md.

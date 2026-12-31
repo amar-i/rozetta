@@ -80,7 +80,7 @@ async def _lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="ROZETTA", version="2.0.0", lifespan=_lifespan)
+app = FastAPI(title="ROZETTA", version="2.1.0", lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["null"],
@@ -112,7 +112,7 @@ async def authenticate(request: Request, call_next):
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "version": "2.0.0"}
+    return {"ok": True, "version": "2.1.0"}
 
 
 # ── Sessions ──────────────────────────────────────────────────────────────────

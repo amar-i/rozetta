@@ -5,7 +5,7 @@ import os
 import sys
 
 
-def guard(network, run, noexec):
+def guard(network, run, noexec, read):
     libc = c.CDLL(None, use_errno=True)
 
     def check(code):
@@ -28,6 +28,8 @@ def guard(network, run, noexec):
     for path in ("/usr", "/bin", "/lib", "/lib64", "/etc", sys.prefix, sys.base_prefix):
         if os.path.exists(path):
             allow(path, 1 if noexec else 13)
+    if read and not noexec:
+        allow(read, 12)
     if not noexec:
         allow("/dev/null", 6)
         allow(".", rights.value if run else rights.value & ~1)
@@ -60,7 +62,7 @@ def guard(network, run, noexec):
 
 if __name__ == "__main__":
     try:
-        guard(sys.argv[1] == "1", sys.argv[2] == "1", sys.argv[1] == "noexec")
-        os.execvp(sys.argv[3], sys.argv[3:])
+        guard(sys.argv[1] == "1", sys.argv[2] == "1", sys.argv[1] == "noexec", sys.argv[3])
+        os.execvp(sys.argv[4], sys.argv[4:])
     except OSError as exc:
         sys.exit(f"Container sandbox unavailable: {exc}")

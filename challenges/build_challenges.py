@@ -72,13 +72,14 @@ def main():
 
     # Linux/macOS ELF/Mach-O challenges
     elf_challenges = [
-        ("01", "plaintext", "source.c", "binary", ["-O0", "-g", "-no-pie"]),
-        ("02", "xor_encode", "source.c", "binary", ["-O0", "-g", "-no-pie"]),
-        ("03", "multi_check", "source.c", "binary", ["-O0", "-g", "-no-pie"]),
-        ("04", "shifter", "source.c", "binary", ["-O0", "-g"]),
-        ("05", "anti_debug", "source.c", "binary", ["-O0", "-g"]),
-        ("07", "custom_encrypt", "source.c", "binary", ["-O0", "-g"]),
+        ("01", "plaintext", "source.c", "binary", ["-O0", "-no-pie"]),
+        ("02", "xor_encode", "source.c", "binary", ["-O0", "-no-pie"]),
+        ("03", "multi_check", "source.c", "binary", ["-O0", "-no-pie"]),
+        ("04", "shifter", "source.c", "binary", ["-O0"]),
+        ("05", "anti_debug", "source.c", "binary", ["-O0"]),
+        ("07", "custom_encrypt", "source.c", "binary", ["-O0"]),
         ("08", "obfuscated", "source.c", "binary", ["-O1", "-fno-inline"]),
+        ("09", "prompt_injection", "source.c", "binary", ["-O0"]),
     ]
 
     # Handle -no-pie gracefully (not all compilers support it)
@@ -92,7 +93,7 @@ def main():
 
     # PE challenge (Windows, requires mingw)
     ok = build_challenge("06", "pe_crackme", "source.c", "crackme.exe",
-                         ["-O0", "-g", "-luser32"], windows=True)
+                         ["-O0", "-luser32"], windows=True)
     results.append(("pe_crackme (Windows)", ok))
 
     print()

@@ -4,7 +4,6 @@ import os
 import re
 import selectors
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -13,8 +12,10 @@ from contextlib import suppress
 from pathlib import Path
 
 from rozetta.core.policy import current
+from rozetta.utils.watch import LimitError, Watch
 
 CAP = 256 * 1024
+INSIDE = False  # True in a process that is already inside the sandbox
 PATH = "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
 PROFILE = """
 (version 1)
@@ -40,8 +41,7 @@ PROFILE = """
 """
 
 
-def confined(cmd, work, run):
-    network = current.get().allow_network
+def confined(cmd, work, run, network, read=None):
     for prefix in (sys.prefix, sys.base_prefix):
         if Path.home().resolve().is_relative_to(Path(prefix).resolve()):
             raise OSError("Unsafe Python prefix for sandbox")
@@ -53,12 +53,19 @@ def confined(cmd, work, run):
             profile += '(allow network-outbound (remote ip "*:*") (literal "/private/var/run/mDNSResponder")) (allow mach-lookup (global-name "com.apple.mDNSResponder"))'
         # Python resolves its own path, so it must see that the parent folders exist. Names only.
         parents = sorted(
-            {str(p) for root in (sys.prefix, sys.base_prefix) for p in Path(root).resolve().parents}
+            {
+                str(p)
+                for root in (sys.prefix, sys.base_prefix, *([read] if read else []))
+                for p in Path(root).resolve().parents
+            }
         )
         names = "".join(f' (literal (param "UP{i}"))' for i in range(len(parents)))
         profile += f"(allow file-read-metadata{names})"
+        if read:
+            profile += '(allow file-read* (subpath (param "READ")))'
         return [
             "/usr/bin/sandbox-exec",
+            *(("-D", f"READ={read}") if read else ()),
             *(arg for i, path in enumerate(parents) for arg in ("-D", f"UP{i}={path}")),
             "-D",
             f"WORK={work}",
@@ -78,13 +85,14 @@ def confined(cmd, work, run):
                 args.append("--share-net")
             for root in dict.fromkeys(
                 ["/usr", "/bin", "/lib", "/lib64", "/etc", sys.prefix, sys.base_prefix]
+                + ([str(read)] if read else [])
             ):
                 if Path(root).exists():
                     args += ["--ro-bind", root, root]
             if not run:
                 guard = str(Path(__file__).with_name("container_guard.py").resolve())
                 args += ["--ro-bind", guard, "/guard.py"]
-                cmd = [sys.executable, "-I", "/guard.py", "noexec", "0", *cmd]
+                cmd = [sys.executable, "-I", "/guard.py", "noexec", "0", "", *cmd]
             return [
                 *args,
                 "--dev",
@@ -106,13 +114,15 @@ def confined(cmd, work, run):
                 str(Path(__file__).with_name("container_guard.py")),
                 str(int(network)),
                 str(int(run)),
+                str(read or ""),
                 *cmd,
             ]
     raise OSError("Sandbox unavailable. Requires macOS sandbox-exec or Linux bubblewrap.")
 
 
 def execute(
-    cmd, *, target=None, run=False, script=None, challenge="", stdin=None, timeout=30, export=None
+    cmd, *, target=None, run=False, script=None, challenge="", stdin=None, timeout=30, export=None,
+    read=None, network=None
 ):
     tool = Path(cmd[0]).name
     run = (
@@ -150,30 +160,48 @@ def execute(
                 )
             ):
                 raise PermissionError(current.get().blocked("debugger"))
-            cmd = [cmd[0], "-N", "-e", "log.level=1", "-e", "scr.color=0", *cmd[1:]]
+            cmd = [cmd[0], "-N", "-e", "log.level=0", "-e", "scr.color=0", *cmd[1:]]
         if stdin:
             source.write(stdin.encode())
             source.seek(0)
+        next_check = time.monotonic() + 0.25
         deadline = time.monotonic() + min(180, max(0.1, float(timeout)))
-        args = confined(cmd, work, run)
+        if INSIDE:
+            args = cmd
+        else:
+            if network is None:
+                network = current.get().allow_network
+            args = [
+                sys.executable,
+                "-I",
+                "-S",
+                str(Path(__file__).with_name("limits.py")),
+                str(int(timeout) + 10),
+                *confined(cmd, work, run, network, read),
+            ]
         with subprocess.Popen(
             args,
             cwd=work,
             env=env,
-            start_new_session=True,
+            start_new_session=not INSIDE,
             stdin=source,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         ) as proc:
             data = bytearray()
+            watch = None if INSIDE else Watch(proc.pid, work)
             try:
                 with selectors.DefaultSelector() as sel:
                     sel.register(proc.stdout, selectors.EVENT_READ)
                     while len(data) < CAP:
-                        if time.monotonic() >= deadline or not sel.select(
-                            deadline - time.monotonic()
-                        ):
+                        if time.monotonic() >= deadline:
                             raise TimeoutError("Sandbox timed out")
+                        ready = sel.select(min(0.25, deadline - time.monotonic()))
+                        if watch and time.monotonic() >= next_check:
+                            watch.check()
+                            next_check = time.monotonic() + 0.25
+                        if not ready:
+                            continue
                         chunk = os.read(proc.stdout.fileno(), min(16384, CAP - len(data)))
                         if not chunk:
                             break
@@ -184,9 +212,13 @@ def execute(
                     proc.wait(timeout=max(0, deadline - time.monotonic()))
             except subprocess.TimeoutExpired:
                 raise TimeoutError("Sandbox timed out") from None
+            except LimitError as exc:
+                return f"[ERROR] {exc}. The command was stopped."
             finally:
+                if watch:
+                    watch.stop()
                 with suppress(ProcessLookupError):
-                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.kill()
                 proc.wait()
         if export and proc.returncode == 0:
             import stat
@@ -198,8 +230,8 @@ def execute(
                 with export.open("xb") as dest:
                     dest.write(src.read(50 * 1024 * 1024))
         text = data.decode(errors="replace")
-        if "Traceback (most recent call last):" in text:
-            text = text.splitlines()[-1]
         if proc.returncode:
+            if "Traceback (most recent call last):" in text:
+                text = text.splitlines()[-1]
             return f"[ERROR] Exit {proc.returncode}: {text}"
         return text
