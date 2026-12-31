@@ -16,12 +16,12 @@ def guard(network, run, noexec):
     if libc.syscall(444, 0, 0, 1) < 3:
         raise OSError("Container requires Landlock ABI 3")
     check(libc.prctl(38, 1, 0, 0, 0))
-    rights = c.uint64(1 if noexec else (1 << 15) - 1)
+    rights = c.c_uint64(1 if noexec else (1 << 15) - 1)
     rules = check(libc.syscall(444, c.byref(rights), 8, 0))
 
     def allow(path, mask):
         fd = check(os.open(path, os.O_PATH))
-        entry = (c.uint64 * 2)(mask, fd)
+        entry = (c.c_uint64 * 2)(mask, fd)
         check(libc.syscall(445, rules, 1, c.byref(entry), 0))
         os.close(fd)
 

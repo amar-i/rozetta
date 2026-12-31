@@ -2,7 +2,7 @@
 
 **An AI agent that helps you understand compiled programs, built so that a hostile file cannot take over your computer.**
 
-[![tests](https://github.com/amar-i/rozetta/actions/workflows/tests.yml/badge.svg)](https://github.com/amar-i/rozetta/actions/workflows/tests.yml) MIT licence · macOS and Linux · Python 3.11+
+MIT licence · macOS and Linux · Python 3.11+
 
 Drop in a program and ask a question. Rozetta picks from 34 reverse engineering tools, runs them, reads the results and explains each step. It is made for students, capture the flag players and anyone learning how software works underneath.
 
@@ -22,16 +22,22 @@ An AI agent that opens unknown files has an unusual problem: **the file can talk
 - **Your original is safe.** Tools work on a private copy.
 - **No sandbox, no run.** If the sandbox is missing, the tool stops with an error.
 
-The limits are tested on macOS and Linux with every change. [SECURITY.md](SECURITY.md) explains them, and also what Rozetta does **not** protect against. For real malware, use a disposable virtual machine.
+More than 100 automated tests cover the project, including attempts to break these limits, on macOS and Linux. [SECURITY.md](SECURITY.md) explains them, and also what Rozetta does **not** protect against. For real malware, use a disposable virtual machine.
 
 ## Install
 
 ### Mac app (Apple silicon)
 
 1. Install Python 3.11 or newer, for example `brew install python@3.13`.
-2. Download the `.dmg` from [Releases](https://github.com/amar-i/rozetta/releases) and drag Rozetta to Applications.
-3. Open it. The app is not signed with a paid Apple certificate, so macOS will warn you. Go to **System Settings > Privacy & Security > Open Anyway**.
-4. The first start downloads its Python parts. Then add an Anthropic or OpenAI API key in Settings.
+2. Install [Node.js](https://nodejs.org) 22 or newer.
+3. Build the app and put it in Applications. This replaces an older Rozetta there.
+
+   ```bash
+   git clone https://github.com/amar-i/rozetta && cd rozetta
+   ./build_app.sh --install
+   ```
+
+4. Open Rozetta. The first start downloads its Python parts. Then add an Anthropic or OpenAI API key in Settings.
 
 ### Command line (macOS and Linux)
 

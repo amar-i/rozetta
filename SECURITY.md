@@ -4,7 +4,7 @@ Rozetta opens files that may be hostile and lets an AI model choose which tools 
 
 ## Report a problem
 
-Please use **Security > Report a vulnerability** on the GitHub page. Do not open a public issue, and do not attach live malware. A hash and the steps to repeat it are enough.
+Please use **Security > Report a vulnerability** on the GitHub page. If that button is missing, open an issue that only asks for a private contact, with no details. Do not attach live malware. A hash and the steps to repeat it are enough.
 
 Only the latest release gets fixes. **Do not use version 1.0.0.** Its local server accepted requests from any website open in the browser, and its scripts ran with the user's full access, including API keys.
 

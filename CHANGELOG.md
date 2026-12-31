@@ -18,4 +18,4 @@ First open source release. **Please stop using 1.0.0**: it was only published as
 
 **Project**
 - MIT licence, tests on macOS and Linux, and a contributing guide.
-- The macOS app is now built in public from this source.
+- The macOS app is built from this source with one command.
