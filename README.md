@@ -1,6 +1,6 @@
 # Rozetta
 
-**An AI agent that helps you understand compiled programs, built so that a hostile file cannot take over your computer.**
+**An AI agent that helps you understand compiled programs, built to keep hostile files locked away from your data.**
 
 MIT licence · macOS and Linux · Python 3.11+
 
