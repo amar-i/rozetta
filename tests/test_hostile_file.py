@@ -122,6 +122,25 @@ print('HELD')
     assert "HELD" not in out and ("Memory limit" in out or "MemoryError" in out)
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS compresses memory")
+def test_compressed_memory_counts(monkeypatch, tmp_path):
+    """Under memory pressure macOS compresses pages, and ps then reports almost nothing."""
+    import subprocess
+
+    from rozetta.utils import watch
+
+    code = "x = bytearray(b'x') * (300 * 1024 * 1024); print('ready', flush=True); input()"
+    with subprocess.Popen(
+        [sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as proc:
+        proc.stdout.readline()
+        row = f"{proc.pid} 1 0 Fri Jan  1 00:00:00 2027"
+        monkeypatch.setattr(watch, "_ps", lambda *_: [row])
+        held = watch.Watch(proc.pid, str(tmp_path))._processes()
+        proc.kill()
+    assert held > 250 * 1024 * 1024
+
+
 def test_detached_process_is_stopped(sandbox_available, tmp_path):
     code = """
 import os, time

@@ -1,5 +1,6 @@
 """Stop a sandboxed command that uses too much, and everything it started."""
 
+import ctypes
 import os
 import signal
 import subprocess
@@ -21,6 +22,16 @@ def _ps(*args):
         ["/bin/ps", *args], capture_output=True, env={"LC_ALL": "C"}, timeout=5, check=False
     )
     return out.stdout.decode(errors="replace").splitlines()
+
+
+def _footprint(pid):
+    """Memory a macOS process holds, including what the system has compressed or swapped out."""
+    info = (ctypes.c_uint64 * 64)()
+    try:
+        failed = ctypes.CDLL("/usr/lib/libproc.dylib").proc_pid_rusage(pid, 0, info)
+    except (OSError, AttributeError):
+        return 0
+    return 0 if failed else info[9]  # ri_phys_footprint
 
 
 class Watch:
@@ -61,7 +72,8 @@ class Watch:
             family |= more
             grew = bool(more)
         self.seen = {p: rows[p][2] for p in family}
-        return sum(rows[p][1] for p in family) * 1024
+        # Resident size alone shrinks when macOS compresses memory, so it can hide a large process.
+        return sum(max(rows[p][1] * 1024, _footprint(p)) for p in family)
 
     def stop(self):
         """Kill the group, then anything that moved itself out of the group."""

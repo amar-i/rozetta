@@ -5,6 +5,8 @@
 **Safety**
 - The libraries that parse files (LIEF, YARA, pefile, Capstone, Unicorn) now run inside the sandbox too.
 - New limits on memory, disk space, processor time and number of processes. Processes that try to outlive their tool are stopped.
+- On macOS the memory limit also counts memory the system has compressed, so a file cannot slip past it that way.
+- Xcode's tools work in the sandbox when Xcode is installed under another name.
 - New tests with a scripted model that obeys every order hidden in a file.
 - The agent is told to treat everything that comes from a file as data.
 
