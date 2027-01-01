@@ -2,6 +2,8 @@
 
 **An AI agent that helps you understand compiled programs, built to keep hostile files locked away from your data.**
 
+[![tests](https://github.com/amar-i/rozetta/actions/workflows/tests.yml/badge.svg)](https://github.com/amar-i/rozetta/actions/workflows/tests.yml)
+
 MIT licence · macOS and Linux · Python 3.11+
 
 Drop in a program and ask a question. Rozetta picks from 34 reverse engineering tools, runs them, reads the results and explains each step. It is made for students, capture the flag players and anyone learning how software works underneath.
