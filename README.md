@@ -32,15 +32,16 @@ More than 140 automated tests cover the project on macOS and Linux. One of them 
 ### Mac app (Apple silicon)
 
 1. Install Python 3.11 or newer, for example `brew install python@3.13`.
-2. Install [Node.js](https://nodejs.org) 22 or newer.
-3. Build the app and put it in Applications. This replaces an older Rozetta there.
+2. Download the `.dmg` from the [latest release](https://github.com/amar-i/rozetta/releases/latest) and drag Rozetta into Applications.
+3. Open it. The app is not notarized by Apple, so macOS blocks it the first time. Go to System Settings, Privacy & Security, and choose **Open Anyway**. `CHECKSUMS.txt` in the release lets you check the download first.
+4. The first start downloads its Python parts. Then add an Anthropic or OpenAI API key in Settings.
 
-   ```bash
-   git clone https://github.com/amar-i/rozetta && cd rozetta
-   ./build_app.sh --install
-   ```
+To build it yourself instead, install [Node.js](https://nodejs.org) 22 or newer. This replaces an older Rozetta in Applications.
 
-4. Open Rozetta. The first start downloads its Python parts. Then add an Anthropic or OpenAI API key in Settings.
+```bash
+git clone https://github.com/amar-i/rozetta && cd rozetta
+./build_app.sh --install
+```
 
 ### Command line (macOS and Linux)
 
