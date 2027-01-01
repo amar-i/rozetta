@@ -41,12 +41,22 @@ PROFILE = """
 """
 
 
+def xcode():
+    """The selected Xcode tools folder. Xcode may be installed under any name in Applications."""
+    for link in ("/private/var/db/xcode_select_link", "/Applications/Xcode.app/Contents/Developer"):
+        path = Path(link).resolve()
+        if path.is_dir() and re.fullmatch(r"/Applications/[^/]+\.app/Contents/Developer", str(path)):
+            return path
+    return None
+
+
 def confined(cmd, work, run, network, read=None):
     for prefix in (sys.prefix, sys.base_prefix):
         if Path.home().resolve().is_relative_to(Path(prefix).resolve()):
             raise OSError("Unsafe Python prefix for sandbox")
     if sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file():
         profile = PROFILE
+        tools = xcode()
         if run:
             profile += '(allow process-exec file-map-executable (subpath (param "WORK")))'
         if network:
@@ -55,17 +65,21 @@ def confined(cmd, work, run, network, read=None):
         parents = sorted(
             {
                 str(p)
-                for root in (sys.prefix, sys.base_prefix, *([read] if read else []))
+                for root in (sys.prefix, sys.base_prefix, *([read] if read else []), *([tools] if tools else []))
                 for p in Path(root).resolve().parents
             }
         )
         names = "".join(f' (literal (param "UP{i}"))' for i in range(len(parents)))
         profile += f"(allow file-read-metadata{names})"
+        profile += '(allow file-read* (literal "/private/var/db/xcode_select_link"))'
+        if tools:
+            profile += '(allow file-read* process-exec file-map-executable (subpath (param "XCODE")))'
         if read:
             profile += '(allow file-read* (subpath (param "READ")))'
         return [
             "/usr/bin/sandbox-exec",
             *(("-D", f"READ={read}") if read else ()),
+            *(("-D", f"XCODE={tools}") if tools else ()),
             *(arg for i, path in enumerate(parents) for arg in ("-D", f"UP{i}={path}")),
             "-D",
             f"WORK={work}",
